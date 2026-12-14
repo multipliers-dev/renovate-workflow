@@ -40,7 +40,7 @@ attempt_husky_shim_repair() {
   needs_husky_shim_repair || return 1
   if command -v husky >/dev/null 2>&1; then
     echo "Husky shim missing or not executable in this worktree; re-running husky" >&2
-    husky
+    husky >&2
     return 0
   fi
   return 1
