@@ -62,7 +62,8 @@ Do not blur hook infrastructure with commit checks or CI.
 
 An agent must not assume Git hooks are active merely because `core.hooksPath` is configured. After `git worktree add`, run `npm run prepare` (or `npm run verify:git-hooks` after prepare) in the new worktree before committing.
 
-Cloud Agents: committed `.cursor/environment.json` runs `npm ci` (triggers `prepare`) then blocking `ENSURE_HOOKS_MODE=wait ENSURE_HOOKS_WAIT_SECS=120 sh scripts/ensure-hooks.sh` on start — no `cloud-agent-*` Node wrappers (no `.nvmrc` pin). Marketplace / plugin install does not wire this by itself. After merging lifecycle changes, trigger and promote a new environment Build.
+- **Node**: `.nvmrc` pins Node **26.x**; `package.json` `engines` requires `26.x`. Use Node 26 for install, hooks, and CI.
+- **Cloud lifecycle:** `.cursor/environment.json` `install` is `sh scripts/cloud-agent-bootstrap-install.sh` (Node pin from `.nvmrc` when the image PATH major differs, then `npm ci` which runs `prepare`); `start` is `. scripts/cloud-agent-session-path.sh && sh scripts/cloud-agent-start.sh` (explicit PATH correction, then blocking ensure-hooks wait inside `cloud-agent-start.sh`). Session diagnostics append to `~/.cursor/team-harness-cloud-node-path.log`. Marketplace / plugin install does not wire this repo by itself. After merging lifecycle changes, trigger and promote a **new environment Build**.
 
 ## Discipline
 
