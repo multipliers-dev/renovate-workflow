@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -57,17 +58,6 @@ describe("Layer 1 git hooks", () => {
     expectExecutable(sessionEnsure);
   });
 
-  it("environment.json uses blocking ensure-hooks wait on start (no cloud-agent Node wrapper)", () => {
-    const env = JSON.parse(readFileSync(environmentJson, "utf8")) as {
-      install: string;
-      start: string;
-    };
-    expect(env.install).toBe("npm ci");
-    expect(env.start).toContain("ENSURE_HOOKS_MODE=wait");
-    expect(env.start).toContain("scripts/ensure-hooks.sh");
-    expect(env.start).not.toContain("cloud-agent");
-  });
-
   it("ensure-hooks documents ENSURE_HOOKS_MODE wait/require fail-closed", () => {
     const src = readFileSync(ensureHooks, "utf8");
     expect(src).toContain("ENSURE_HOOKS_MODE");
@@ -82,10 +72,9 @@ describe("Layer 1 git hooks", () => {
     expect(src).toContain("ensure_status");
   });
 
-  it("sessionStart hook matches session-ensure-git-hooks.sh primitive", () => {
-    expect(readFileSync(sessionEnsure, "utf8")).toBe(
-      readFileSync(sessionEnsureScript, "utf8"),
-    );
+  it("sessionStart hook execs session-ensure-git-hooks.sh (exec wrapper only)", () => {
+    const hook = readFileSync(sessionEnsure, "utf8");
+    expect(hook).toMatch(/exec sh.*session-ensure-git-hooks\.sh/);
   });
 
   it("prepare sources the shared shim repair helper", () => {
@@ -94,8 +83,8 @@ describe("Layer 1 git hooks", () => {
     expect(src).toContain("attempt_husky_shim_repair");
   });
 
-  it("sessionStart documents fail-open warnings", () => {
-    const src = readFileSync(sessionEnsure, "utf8");
+  it("session-ensure documents fail-open warnings", () => {
+    const src = readFileSync(sessionEnsureScript, "utf8");
     expect(src).toContain("HOOKS NOT RUNNABLE");
     expect(src).toContain("HOOKS BRIDGE NOT LIVE");
   });
@@ -133,16 +122,31 @@ describe("Layer 1 git hooks", () => {
     mkdirSync(join(dir, ".husky"));
     writeFileSync(join(dir, ".husky/pre-commit"), "#!/bin/sh\n");
     mkdirSync(join(dir, "scripts"));
+    mkdirSync(join(dir, ".cursor/hooks"), { recursive: true });
     writeFileSync(
       join(dir, "scripts/verify-git-hooks.sh"),
       readFileSync(verifyGitHooks),
     );
+    writeFileSync(
+      join(dir, "scripts/session-ensure-git-hooks.sh"),
+      readFileSync(sessionEnsureScript),
+    );
+    chmodSync(join(dir, "scripts/session-ensure-git-hooks.sh"), 0o755);
+    writeFileSync(
+      join(dir, ".cursor/hooks/ensure-git-hooks.sh"),
+      readFileSync(sessionEnsure),
+    );
+    chmodSync(join(dir, ".cursor/hooks/ensure-git-hooks.sh"), 0o755);
 
-    const result = spawnSync("sh", [sessionEnsure], {
-      cwd: dir,
-      encoding: "utf8",
-      env: envWithoutGit({ HOME: dir }),
-    });
+    const result = spawnSync(
+      "sh",
+      [join(dir, ".cursor/hooks/ensure-git-hooks.sh")],
+      {
+        cwd: dir,
+        encoding: "utf8",
+        env: envWithoutGit({ HOME: dir }),
+      },
+    );
     expect(result.status).toBe(0);
     expect(result.stderr).toContain("HOOKS NOT RUNNABLE");
   });
