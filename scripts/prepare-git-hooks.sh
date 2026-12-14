@@ -25,12 +25,12 @@ should_install_husky() {
 }
 
 skip_husky() {
-  echo "Skipping husky install ($1)"
+  echo "Skipping husky install ($1)" >&2
 }
 
 install_husky() {
   if command -v husky >/dev/null 2>&1; then
-    husky
+    husky >&2
     HUSKY_INSTALLED=1
   else
     skip_husky "husky not installed"

@@ -14,9 +14,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-/** cursor-team-marketplace team-harness 1.18.0 merge commit (canonical-lifecycle-release). */
+/** cursor-team-marketplace team-harness 1.18.1 merge commit (canonical-patch-release-1.18.1). */
 export const CANONICAL_TEAM_HARNESS_SHA =
-  "09e837f25f2bddf2afb5ee79ddcea958ee4e6a93";
+  "fe5186b2687a51a0df5ff001ff50720dd83112ab";
 
 const repoRoot = resolve(process.cwd());
 
@@ -39,19 +39,19 @@ const vendoredScripts: Record<string, string> = {
 
 const expectedSha256: Record<string, string> = {
   "cloud-agent-install.sh":
-    "2040585e6d571e82c26bde8ff1a1c2b8aadf63b792396456dd939003989024a6",
+    "7d2e5313d06b32aecbab5510dc8004df05e49db0ceeb3718ef99d1c51d61a8ee",
   "cloud-agent-session-path.sh":
     "ea04c789da03f2dc9545022ddd1c610f0f75c4d2536b644319853c3e387e506f",
   "cloud-agent-start.sh":
-    "18e330c6c0d4a59d44af57c25b775d86cbc6fe4333da9ded5dc8dbc9c7c2fa06",
+    "129a4b07698b0feab5ef412285fcb177e59389f5706e1fa1c013b34c5318fab6",
   "ensure-hooks.sh":
-    "a453df567a7739b18a837c97c446514b9d69cfaeca4acc48abae0c177fc66b2a",
+    "1f2d85b5c8daedab7eaa79ec5a45a0878a1f28b9de1d8778d872ce991c9770c3",
   "prepare-git-hooks.sh":
-    "d696b775f6237745c5e1fa2d921ed8517db858cdeb3bddec7b10921a13372f4f",
+    "5e59fe87b46fed9278ad8bbd46a29a9280cffafacde5a6b70b6792ba64d37e6e",
   "verify-git-hooks.sh":
     "2d7466b9681b75714687ad28148f972d6f5e5d04149451f5aa6965b58b0b2f22",
   "husky-shim-repair.sh":
-    "852caeebcb759c92dcd4a167e6618dca3cfda95ff0b1e130b89d75075c1f15fa",
+    "e95632a6fda7b24aa671e08aaabc4a971976d08a98473e443ef7e969a6597024",
   "session-ensure-git-hooks.sh":
     "e90ee33e3c06555146f359e456bd752571ba3907a781a1a92671385ed65518dd",
 };
@@ -144,7 +144,7 @@ function runComposed(repo: string): ReturnType<typeof spawnSync> {
   );
 }
 
-describe("Cloud Agent lifecycle (team-harness 1.18.0)", () => {
+describe("Cloud Agent lifecycle (team-harness 1.18.1)", () => {
   it("C3 — vendored Layer-1 + lifecycle scripts match canonical SHA256", () => {
     for (const [name, path] of Object.entries(vendoredScripts)) {
       expect(sha256File(path), name).toBe(expectedSha256[name]);

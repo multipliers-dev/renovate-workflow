@@ -108,7 +108,7 @@ HOOKS_DIR=$(git config --get core.hooksPath 2>/dev/null || true)
 if [ -n "$AGENT_HOOKS_DIR" ] && [ "$HOOKS_DIR" != "$AGENT_HOOKS_DIR" ]; then
   git config core.hooksPath "$AGENT_HOOKS_DIR"
   HOOKS_DIR="$AGENT_HOOKS_DIR"
-  echo "[ensure-hooks] Restored core.hooksPath to $AGENT_HOOKS_DIR"
+  echo "[ensure-hooks] Restored core.hooksPath to $AGENT_HOOKS_DIR" >&2
 fi
 
 # Nothing more to do if we're not using agent-hooks.
@@ -154,7 +154,7 @@ ORIG_PATH_FILE="$HOOKS_DIR/.cursor-original-hooks-path"
 CURRENT_ORIG=$(cat "$ORIG_PATH_FILE" 2>/dev/null || true)
 if [ "$CURRENT_ORIG" != "$BRIDGE_DIR" ]; then
   echo "$BRIDGE_DIR" >"$ORIG_PATH_FILE"
-  echo "[ensure-hooks] Updated original hooks path to $BRIDGE_DIR"
+  echo "[ensure-hooks] Updated original hooks path to $BRIDGE_DIR" >&2
 fi
 
 # Ensure dispatcher symlinks exist for Husky hooks that have user scripts
@@ -164,7 +164,7 @@ for hook_script in "$REPO_ROOT"/.husky/pre-push "$REPO_ROOT"/.husky/pre-commit "
     target="$HOOKS_DIR/$hook_name"
     if [ ! -e "$target" ] || [ "$(readlink "$target" 2>/dev/null)" != ".dispatcher" ]; then
       ln -sf .dispatcher "$target"
-      echo "[ensure-hooks] Created $hook_name hook symlink"
+      echo "[ensure-hooks] Created $hook_name hook symlink" >&2
     fi
   fi
 done

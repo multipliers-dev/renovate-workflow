@@ -1,8 +1,10 @@
 #!/usr/bin/env sh
 # Portable Cloud Agent start (team-harness marketplace primitive).
 # Best-effort Node probe log + compare line (diagnostic only), optional exec-daemon
-# WARN, then blocking ensure-hooks. Does **not** source session-path — enable PATH
-# via explicit `. scripts/cloud-agent-session-path.sh &&` in environment.json when required.
+# WARN, then blocking ensure-hooks. Diagnostics describe THIS start process only; they do
+# not describe the PATH of later, independently launched agent commands. Does **not**
+# source session-path — enable PATH for start/terminals via explicit
+# `. scripts/cloud-agent-session-path.sh &&` in environment.json when required.
 
 set -eu
 
@@ -142,8 +144,8 @@ append_start_diagnostics || true
 node_path_probe=$(command -v node 2>/dev/null || true)
 case "$node_path_probe" in
   */exec-daemon/node)
-    echo "WARN: node still resolves via /exec-daemon in this agent shell." >&2
-    echo "WARN: do not rewrite that binary; inspect PATH order in ${LOG_FILE}." >&2
+    echo "WARN: node still resolves via /exec-daemon in the cloud-agent-start process." >&2
+    echo "WARN: this describes the start process only; do not rewrite that binary; see ${LOG_FILE}." >&2
     ;;
 esac
 
